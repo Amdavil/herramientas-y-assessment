@@ -972,6 +972,7 @@
           <p>Hoja de ruta secuenciada por fases según la criticidad de cada brecha. Incluye acciones concretas, tareas, tiempos y costes estimados para una organización mediana (los valores reales dependen del tamaño y sector).</p>
           <div class="plan-invest-summary" id="planInvestSummary"></div>
           <div id="actionPlanBody"></div>
+          <div id="pwHost"></div>
         </div>
 
         <div class="panel" style="margin-top:16px">
@@ -997,7 +998,29 @@
   </div>
 
   <script src="assets/lead-capture.js"></script>
+  <script src="assets/promo.js"></script>
+  <script src="assets/pal-analytics.js"></script>
+  <script src="assets/pal-paywall.js"></script>
   <script>
+    const PW = PALPaywall.create({
+      producto: "Projectability Index",
+      accessKey: "projectability-index-access-v1",
+      hashes: ["44a4a6afa20f7855ccd2c7ee52aa5a87f82de7e71c62aa53ca9cdc010dc8b34d", "e79492672e8c857f1e99c32c18676a174ee7da8837250f7fa69d93f65c7e9ed8", "30304f987aef34d10fa3b757954ab75dc8fad7b1e635708de38b1a8e6a91a15b", "1f69b16a70801dd047e828832d42ad71b1fef91646d9d6025dec1fe50477be2d", "ed407e36df4e5502e87d239b525ddda4e9b1eb77a6ef1a7922bf1fdf820bd1e5", "0915b172269dda15c3955e50852604277619124e15a249328489c9d0e2e40776", "9639cb863a9cb5b1f1f5195a47e8eaed8d21f01799fe8dee4ade5a7f537d561c", "3dcaed4ec77f57a090771049667d97297921e12b0a9f98b7f3f4ef101fb87986", "d1b53ccbedccaee5bd720b23fe2cc27fb9a10383b4ac2d9010ff4469aeda4995", "072e10c31bdfb43540a5f89e2d114adde195a6948b3a0d2ba2138a861c0c0717", "dded86ab8e95b88bf9ac47c7f6a469ad5753177eedd4d5615eba2a42e0938e08", "bb613c5d643cb71cab5e41e8154dc7a3d50a45e12653d9881f8902e44eb80ac4", "7aaf3c6caf24f0bee09f9400122a565efc77b66609acf9aa376eca686314217a", "0b04ed14ea4d9859c4761794ba54651c807d5c800f7c665447eb1cdb0391c3fc", "6e5c06c0600bc290cab1f2c7f0f7f2c005e9db63ef43e86ca86fd1bfa6af2816", "fc50b6beb29bf3f57854d76138bb28d5a8d388c40cde03c99443fefa9e2271bf"],
+      price: "14.99", priceLabel: "USD $14.99", currency: "USD",
+      paypalClientId: "AaKYXvti3_r4I4g5K69UvGzJI0vdFxaVIx69NAH6UQT_w8RxpgS3qGn3_X6ysq8PibbTeBCNQTTb7ppX",
+      codigoEjemplo: "IDX-XXXX-XXXX",
+      titulo: "Desbloquee su plan de acción completo",
+      intro: "Su diagnóstico y el puntaje general son gratuitos. El estudio a fondo convierte cada brecha en una hoja de ruta concreta.",
+      bullets: ["Plan de acción completo por fases (0-3, 3-6 y 6-12 meses) con tareas, tiempos y costos",
+                "Tabla completa de brechas priorizadas por aspecto",
+                "Reporte imprimible / PDF para su junta o su equipo"],
+      descripcionPago: "Projectability Index - estudio completo",
+      correoAsunto: "Acceso Projectability Index"
+    });
+    function bloquearImpresion() {
+      const h = byId("pwHost"); if (h) PW.irAlMuro(h);
+    }
+
     // Preguntas que no aplican a todo tipo de negocio (p. ej. servicios/consultoría sin
     // operación física relevante). Si se marca "No aplica", no suma ni resta del puntaje.
     const OPTIONAL_CODES = new Set(["EMS", "MARA", "MARV", "MARB", "MAEA", "MAER"]);
@@ -1577,7 +1600,9 @@
         .filter(q => q.score)
         .sort((a, b) => (4 - b.score) - (4 - a.score) || a.pillar.localeCompare(b.pillar));
 
-      byId("gapTable").innerHTML = rows.length ? rows.map(q => {
+      const libre = PW.hasAccess();
+      const visibles = libre ? rows : rows.slice(0, 3);
+      byId("gapTable").innerHTML = rows.length ? visibles.map(q => {
         const gap = 4 - q.score;
         const cls = gap >= 2 ? "risk-high" : gap >= 1 ? "risk-mid" : "risk-low";
         return `<tr>
@@ -1589,7 +1614,7 @@
           <td class="${cls}">${gap}</td>
           <td>${q.note ? q.note.replace(/</g, "&lt;") : ""}</td>
         </tr>`;
-      }).join("") : `<tr><td colspan="7">Aún no hay respuestas para calcular brechas.</td></tr>`;
+      }).join("") + (!libre && rows.length > 3 ? `<tr><td colspan="7">${PW.lockNote("Vista previa: se muestran las 3 brechas mayores de " + rows.length + ". Desbloquee el estudio completo para ver todas.", "pwHost")}</td></tr>` : "") : `<tr><td colspan="7">Aún no hay respuestas para calcular brechas.</td></tr>`;
     }
 
     function renderRecommendations() {
@@ -1645,6 +1670,9 @@
         <div class="plan-invest-card"><strong>${gaps.filter(g => g.score === 1).length}</strong><span>acciones críticas (Fase 1)</span></div>
         <div class="plan-invest-card"><strong>~${Math.ceil(totalSem / 4)} meses</strong><span>duración de la acción más larga</span></div>`;
 
+      const libre = PW.hasAccess();
+      let muestra = 0;
+      if (!libre) phases.forEach(p => { p.items = muestra ? [] : p.items.slice(0, 1); if (p.items.length) muestra = 1; });
       body.innerHTML = phases.filter(p => p.items.length).map(p => `
         <div class="plan-phase phase-${p.n}">
           <div class="plan-phase-header">${p.name} <span class="phase-count">· ${p.items.length} ${p.items.length === 1 ? "acción" : "acciones"}</span></div>
@@ -1664,7 +1692,10 @@
                 <span>📊 Nivel actual: <b>${g.score} / 4</b></span>
               </div>
             </div>`).join("")}
-        </div>`).join("");
+        </div>`).join("") + (libre ? "" : PW.lockNote("Vista previa: se muestra 1 acción de ejemplo de " + gaps.length + ". El resto del plan por fases se desbloquea con el estudio completo.", "pwHost"));
+      const host = byId("pwHost");
+      if (libre) PW.unmount(host);
+      else PW.mount(host, { onUnlock: () => { PW.unmount(host); updateSummary(); } });
     }
 
     function drawRadar(canvas, data, options = {}) {
@@ -1854,6 +1885,7 @@
       });
 
       byId("printReport").addEventListener("click", () => {
+        if (!PW.hasAccess()) { switchView("report"); setTimeout(bloquearImpresion, 150); return; }
         switchView("report");
         setTimeout(() => window.print(), 100);
       });

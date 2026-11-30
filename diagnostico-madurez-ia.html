@@ -488,7 +488,7 @@
           <p><strong>2.</strong> Indique el nivel de madurez que su empresa quiere alcanzar en los próximos 18 meses: con él se calculan las brechas.</p>
           <p><strong>3.</strong> Obtenga su informe: valoración global, índices de madurez digital y de adopción de IA, mapa de brechas por dimensión, alertas de coherencia, recomendaciones priorizadas y hoja de ruta por horizontes.</p>
           <p class="fine">Herramienta de orientación elaborada por Projectability; no sustituye una consultoría ni una auditoría a profundidad.</p>
-          <p class="fine" style="margin-top:8px"><strong style="color:var(--amber)">🧪 Versión en prueba (beta), de uso gratuito.</strong> Estamos afinando preguntas e informe: si algo no le cuadra o echa algo de menos, escríbanos a <a href="mailto:projectability.pal@gmail.com?subject=Comentarios%20Diagn%C3%B3stico%20de%20Madurez%20Digital%20e%20IA" style="color:var(--teal);font-weight:600">projectability.pal@gmail.com</a>.</p>
+          <p class="fine" style="margin-top:8px"><strong style="color:var(--teal)">Modo demo gratuito.</strong> Responda el diagnóstico completo y vea su índice, perfil y mapa de brechas sin costo; el informe a fondo (recomendaciones, matriz y hoja de ruta) es de pago. Si algo no le cuadra o echa algo de menos, escríbanos a <a href="mailto:projectability.pal@gmail.com?subject=Comentarios%20Diagn%C3%B3stico%20de%20Madurez%20Digital%20e%20IA" style="color:var(--teal);font-weight:600">projectability.pal@gmail.com</a>.</p>
           <div class="disclaimer-box">
             <strong>🔐 Tratamiento de datos:</strong> sus respuestas y los datos de su empresa se guardan <strong>únicamente en este navegador</strong> y no se envían a ningún servidor. Puede borrarlos en cualquier momento con el botón "Limpiar".
           </div>
@@ -541,7 +541,27 @@
     </main>
   </div>
 
+  <script src="assets/lead-capture.js"></script>
+  <script src="assets/promo.js"></script>
+  <script src="assets/pal-analytics.js"></script>
+  <script src="assets/pal-paywall.js"></script>
   <script>
+    const PW = PALPaywall.create({
+      producto: "Diagnóstico de Madurez Digital e IA",
+      accessKey: "madurez-ia-access-v1",
+      hashes: ["3554314204576b2d44d686c6e27f7521f7742d70dd0added2fb89f1534905e32", "c2dbf1e456c76b1368c9c08838281e2b58ca0cac69bf3b73418e49a511c3cb2e", "3fe7ef81454707e1c86d2a11e33990142c3e0f62c579e9173c7955234c6f1f5f", "4da62289e00ee07d0eb93c30fb7acd63499bc36dae90142e58fbe7516ebae31b", "44fa9041fb24bb9c149ba5efa4051a8fbf0f7c8b1c909100c37869b447eae2e1", "f85c2f3e4fced34d925f822d970b8025391716545efe4c977620e3b2f2b0feef", "3fc46a0f2339dff1d8f41c8ebc3e67191de6c053864b0cd3f494a3f13a870ded", "1954e2387594942295c536019ab62dae87d135298e19a5bbdeea57df30942bf5", "7a872b524c0d1f014bf378e4b97a93fcdc305ebdf0b01c7975728cebf53c7e3d", "183dddc1405c0fb79a5ce25d70cec14730e7ac048c4a475838d3d032d9e0385a", "25d7cf3bf7198055d5cb6a519f7307ce39b9da15a7090a317760ec0ce9fcc68d", "6fc37e724e296ea842155f52d344724d6b50e3354365b7f2567be880640db2d1", "d22def2745167a9c3b74fe52d04a058d8f0f491c73bf4d26c534900f46c3738b", "ed23a56b5bcfacd70bb22fa81e8c844ecd71bc923a79351fa8dfe026ee615dd4", "69aefd0cc2b1eabe0d5d5aac711d0fbc9bb6f7c199c8495c60a532f6f289322b", "d875d76d037995c9f9361b8fa9285b7f44fedd050bdc5aae2356f08da199cbf9"],
+      price: "19.99", priceLabel: "USD $19.99", currency: "USD",
+      paypalClientId: "AaKYXvti3_r4I4g5K69UvGzJI0vdFxaVIx69NAH6UQT_w8RxpgS3qGn3_X6ysq8PibbTeBCNQTTb7ppX",
+      codigoEjemplo: "MIA-XXXX-XXXX",
+      titulo: "Desbloquee el informe completo de madurez digital e IA",
+      intro: "Su índice, el perfil por dimensión y el mapa de brechas son gratuitos. El estudio a fondo le dice qué hacer y en qué orden.",
+      bullets: ["Todas las recomendaciones priorizadas, con el siguiente nivel a alcanzar",
+                "Matriz de priorización impacto-esfuerzo",
+                "Hoja de ruta por horizontes de tiempo",
+                "Informe imprimible / PDF"],
+      descripcionPago: "Diagnóstico de Madurez Digital e IA - informe completo",
+      correoAsunto: "Acceso Diagnóstico de Madurez Digital e IA"
+    });
     // ═══════════════ DIMENSIONES ═══════════════
     // hab: dimensiones habilitadoras (se atienden primero en la hoja de ruta)
     const DIMS = {
@@ -1550,14 +1570,15 @@
         html += `<div class="panel mb16">
           <h2>🎯 Cierre de brechas y recomendaciones</h2>
           <p>${gaps.length} recomendaciones ordenadas por severidad de la brecha, carácter habilitador, impacto y esfuerzo. Cada una muestra dónde está hoy y cuál es el siguiente nivel a alcanzar.</p>
-          <div class="dim-filter" id="dimFilter">
+          <div class="dim-filter" id="dimFilter" ${PW.hasAccess() ? "" : "hidden"}>
             <button type="button" class="active" data-dim="all">Todas (${gaps.length})</button>
             ${dimsWithGaps.map(d => `<button type="button" data-dim="${d}">${DIMS[d].icon} ${esc(DIMS[d].short)} (${gaps.filter(g => g.dim === d).length})</button>`).join("")}
           </div>
-          <div class="opp-list" id="recList">${gaps.map(recCardHtml).join("")}</div>
+          <div class="opp-list" id="recList">${(PW.hasAccess() ? gaps : gaps.slice(0, 1)).map(recCardHtml).join("")}</div>
+          ${PW.hasAccess() ? "" : PW.lockNote("Vista previa: se muestra 1 recomendación de ejemplo de " + gaps.length + ". Las demás se desbloquean con el informe completo.", "pwHost")}
         </div>
 
-        <div class="panel mb16">
+        ${PW.hasAccess() ? `<div class="panel mb16">
           <h2>🧭 Matriz de priorización impacto–esfuerzo</h2>
           <p>Empiece por la esquina superior izquierda: impacto alto con esfuerzo bajo. Rojo = brecha crítica · naranja = alta · azul = media.</p>
           ${matrixHtml(gaps)}
@@ -1567,7 +1588,7 @@
           <h2>🗓️ Hoja de ruta por horizontes</h2>
           <p>Secuencia sugerida: dentro de cada horizonte, los habilitadores (estrategia, gobernanza, datos y procesos) van primero, porque sostienen todo lo demás. Ajuste los plazos a la capacidad real de su equipo.</p>
           ${roadmapHtml(gaps)}
-        </div>`;
+        </div>` : `<div class="no-print" id="pwHost"></div>`}`;
       }
 
       html += `<div class="panel no-print" style="text-align:center">
@@ -1584,6 +1605,8 @@
         </div>`;
 
       body.innerHTML = html;
+      const pwHost = byId("pwHost");
+      if (pwHost) PW.mount(pwHost, { onUnlock: () => renderResults() });
       radarDraw("dimRadar", scores, target);
 
       const filter = byId("dimFilter");
@@ -1605,6 +1628,11 @@
     document.querySelectorAll(".tab").forEach(t => t.addEventListener("click", () => switchView(t.dataset.view)));
     byId("finishBtn").addEventListener("click", () => switchView("resultados"));
     byId("printReport").addEventListener("click", () => {
+      if (!PW.hasAccess()) {
+        switchView("resultados");
+        setTimeout(() => { const h = byId("pwHost"); if (h) PW.irAlMuro(h); }, 200);
+        return;
+      }
       switchView("resultados");
       setTimeout(() => window.print(), 300);
     });

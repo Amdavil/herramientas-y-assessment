@@ -12,7 +12,10 @@
  */
 (function (global) {
   // Último instante con acceso gratis (hora de Colombia, UTC-5).
-  var HASTA = "2026-12-13T23:59:59-05:00";
+  // PROMOCIÓN CERRADA el 30-nov-2026: la fecha quedó en el pasado a propósito para que el
+  // muro de pago vuelva en todas las herramientas y los avisos del sitio desaparezcan.
+  // Para abrir otra promoción basta con poner aquí una fecha futura y publicar.
+  var HASTA = "2026-11-29T23:59:59-05:00";
   var fin = new Date(HASTA).getTime();
 
   function activa() { return Date.now() <= fin; }
